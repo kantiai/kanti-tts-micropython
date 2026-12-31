@@ -13,6 +13,18 @@ with open("hello.pcm", "wb") as f:
 print(n, kanti.sample_rate)
 ```
 
+## Put it on a board
+
+[Download a ready-made firmware](https://github.com/kantiai/kanti-tts-micropython/releases/latest) with MicroPython 1.30.0 and the voice inside. This replaces the firmware on your board.
+
+| Board | File | How |
+|---|---|---|
+| Raspberry Pi Pico 2 | `...RPI_PICO2.uf2` | Hold BOOTSEL, plug it in, copy the file to the drive |
+| ESP32-S3, 4 MB flash or more | `...ESP32_S3.bin` | `esptool --chip esp32s3 write-flash 0 FILE` |
+| ESP32-C3, 4 MB flash or more | `...ESP32_C3.bin` | `esptool --chip esp32c3 write-flash 0 FILE` |
+
+The 50 sentence test below runs on a computer. These board files are built by GitHub and were not run on a real board yet. If one fails for you, please [open an issue](https://github.com/kantiai/kanti-tts-micropython/issues).
+
 ## Build it into your firmware
 
 The module is C, so it is built into MicroPython as a user C module. From the MicroPython 1.30 source tree, with this repository at `$KANTI`:
