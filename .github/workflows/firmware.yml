@@ -1,0 +1,50 @@
+name: Firmware
+on: [push, workflow_dispatch]
+permissions: {contents: read}
+env: {MP: v1.30.0}
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: kanti}
+      - run: git clone --depth 1 -b $MP https://github.com/micropython/micropython
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -qy libffi-dev pkg-config
+          make -C micropython/mpy-cross -j4
+          make -C micropython/ports/unix submodules
+          make -C micropython/ports/unix -j4 PROG=kanti-python USER_C_MODULES="$PWD"
+      - name: 50 reference sentences
+        run: TMPDIR=$RUNNER_TEMP MICROPYTHON=$(ls $PWD/micropython/ports/unix/build-*/kanti-python) kanti/test/check.sh
+  pico2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: kanti}
+      - run: git clone --depth 1 -b $MP https://github.com/micropython/micropython
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -qy gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          make -C micropython/mpy-cross -j4
+          make -C micropython/ports/rp2 BOARD=RPI_PICO2 submodules
+          make -C micropython/ports/rp2 BOARD=RPI_PICO2 USER_C_MODULES="$PWD/kanti/micropython.cmake" -j4
+          mkdir out && cp micropython/ports/rp2/build-RPI_PICO2/firmware.uf2 out/kanti-micropython-1.30.0-RPI_PICO2.uf2 && ls -l out
+      - uses: actions/upload-artifact@v4
+        with: {name: pico2, path: out}
+  esp32:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    strategy: {fail-fast: false, matrix: {board: [ESP32_GENERIC_S3, ESP32_GENERIC_C3]}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: kanti}
+      - shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --depth 1 -b $MP https://github.com/micropython/micropython
+          . $IDF_PATH/export.sh
+          make -C micropython/mpy-cross -j4
+          make -C micropython/ports/esp32 BOARD=${{ matrix.board }} submodules
+          make -C micropython/ports/esp32 BOARD=${{ matrix.board }} USER_C_MODULES="$PWD/kanti/micropython.cmake" -j4
+          mkdir out && cp micropython/ports/esp32/build-${{ matrix.board }}/firmware.bin out/kanti-micropython-1.30.0-${{ matrix.board }}.bin && ls -l out
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.board }}', path: out}
