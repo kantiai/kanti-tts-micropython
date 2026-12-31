@@ -20,9 +20,11 @@ The module is C, so it is built into MicroPython as a user C module. From the Mi
 ```sh
 # Raspberry Pi Pico 2
 make -C ports/rp2 BOARD=RPI_PICO2 USER_C_MODULES="$KANTI/micropython.cmake"
-# ESP32-S3
-make -C ports/esp32 BOARD=ESP32_GENERIC_S3 USER_C_MODULES="$KANTI/micropython.cmake"
+# ESP32-S3 (use KANTI_ESP32_C3 for the C3)
+make -C ports/esp32 BOARD_DIR="$KANTI/boards/KANTI_ESP32_S3" USER_C_MODULES="$KANTI/micropython.cmake"
 ```
+
+The two ESP32 board files make the app partition 2.4 MB, because MicroPython with the voice is a little larger than the usual 1.9 MB. MicroPython puts its files in the space that is left.
 
 [The build file](.github/workflows/firmware.yml) in this repository has every command.
 

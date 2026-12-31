@@ -33,7 +33,7 @@ jobs:
   esp32:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5.1
-    strategy: {fail-fast: false, matrix: {board: [ESP32_GENERIC_S3, ESP32_GENERIC_C3]}}
+    strategy: {fail-fast: false, matrix: {board: [KANTI_ESP32_S3, KANTI_ESP32_C3]}}
     steps:
       - uses: actions/checkout@v4
         with: {path: kanti}
@@ -43,8 +43,8 @@ jobs:
           git clone --depth 1 -b $MP https://github.com/micropython/micropython
           . $IDF_PATH/export.sh
           make -C micropython/mpy-cross -j4
-          make -C micropython/ports/esp32 BOARD=${{ matrix.board }} submodules
-          make -C micropython/ports/esp32 BOARD=${{ matrix.board }} USER_C_MODULES="$PWD/kanti/micropython.cmake" -j4
+          make -C micropython/ports/esp32 BOARD_DIR="$PWD/kanti/boards/${{ matrix.board }}" submodules
+          make -C micropython/ports/esp32 BOARD_DIR="$PWD/kanti/boards/${{ matrix.board }}" USER_C_MODULES="$PWD/kanti/micropython.cmake" -j4
           mkdir out && cp micropython/ports/esp32/build-${{ matrix.board }}/firmware.bin out/kanti-micropython-1.30.0-${{ matrix.board }}.bin && ls -l out
       - uses: actions/upload-artifact@v4
         with: {name: '${{ matrix.board }}', path: out}
