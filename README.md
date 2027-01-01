@@ -1,6 +1,6 @@
 # Kanti TTS for MicroPython
 
-**A small English voice that speaks offline, 254 KB.** Text to speech (TTS) as a MicroPython module, with the voice inside the firmware. No cloud, no Wi-Fi and no API key.
+**A small English voice that speaks offline.** Text to speech (TTS) as a MicroPython module, with the voice inside the firmware. No cloud, no Wi-Fi and no API key.
 
 [![Type a sentence and hear it made in your browser](https://raw.githubusercontent.com/kantiai/kanti-tts/main/assets/card.png)](https://kantiai.com/?utm_source=micropython&utm_medium=listing)
 
@@ -22,6 +22,8 @@ print(n, kanti.sample_rate)
 | Raspberry Pi Pico 2 | `...RPI_PICO2.uf2` | Hold BOOTSEL, plug it in, copy the file to the drive |
 | ESP32-S3, 4 MB flash or more | `...ESP32_S3.bin` | `esptool --chip esp32s3 write-flash 0 FILE` |
 | ESP32-C3, 4 MB flash or more | `...ESP32_C3.bin` | `esptool --chip esp32c3 write-flash 0 FILE` |
+
+On the two ESP32 boards the voice takes about 525 KB of the firmware, because a memory-saving build leaves the RAM to MicroPython.
 
 The 50 sentence test below runs on a computer. These board files are built by GitHub and were not run on a real board yet. If one fails for you, please [open an issue](https://github.com/kantiai/kanti-tts-micropython/issues).
 
